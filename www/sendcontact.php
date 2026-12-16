@@ -1,6 +1,8 @@
 <?php
 /**
- * Contact form handler for hectolitre.space (form: contact.html).
+ * Contact form handler for a PHP host (form: contact.html).
+ * NOT IN USE on old.hectolitre.space: GitHub Pages cannot run PHP, so the form opens the visitor's
+ * email app instead. See "Contact form" in README.md to connect it again.
  *
  * - accepts POST only; field names: name, email, message (+ hidden "website" honeypot)
  * - validates on the server (the browser script is only a convenience)

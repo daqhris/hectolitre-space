@@ -22,7 +22,7 @@ published by the GitHub Pages workflow. This repository keeps its history and ma
 ## Repository layout
 
 ```
-www/                    everything that goes on the server (see below)
+www/                    the website itself (see below)
 .github/workflows/      pages-preview.yml: publishes old.hectolitre.space (run by hand)
 .github/ISSUE_TEMPLATE/ issue templates
 README.md, LICENSE, .gitignore, .gitattributes
@@ -42,7 +42,7 @@ README.md, LICENSE, .gitignore, .gitattributes
 | `memoire.html` | **Archive of all events**: a filterable grid (Événements, Résidences, Recherches, Rencontres) linking to each event page. Reached from the menu (ARCHIVES) and from the "Archives / Mémoire" card on the home page |
 | `participer.html`, `post-0.html` … `post-6.html` | Calls for projects / residencies and their detailed announcements |
 | `contact.html`, `sendcontact.php`, `thanks.html` | Contact form; mail handler and confirmation page, used only on a PHP host |
-| `error404.html` | Custom "not found" page (declared in `.htaccess`) |
+| `error404.html` | Custom "not found" page (published as `404.html` by the workflow; declared in `.htaccess` for Apache) |
 
 ### Event pages
 
@@ -89,11 +89,11 @@ originals are in the `v0-archive` tag (`git show v0-archive:"www/index_bcp.html"
    thumbnail, and keep the right category class (`evenement`, `residence`, `recherch` or `rencontre`; a card may have several).
 4. If it is a current event, update the "events of the month" panel in `index.html`.
 5. Add the page to `sitemap.xml`.
-6. Preview locally, then upload.
+6. Preview locally, merge to `main`, then run the publishing workflow (see below).
 
 ## Previewing
 
-**Locally** (tests exactly what will be uploaded). From the repository root, with Python 3:
+From the repository root, with Python 3:
 
 ```sh
 python3 -m http.server 8000
@@ -101,13 +101,17 @@ python3 -m http.server 8000
 
 then open <http://localhost:8000/www/>. To serve the site from its own root instead:
 `python3 -m http.server 8000 --directory www` and open <http://localhost:8000/>.
-PHP does not run with this command, so the contact form can only be tested on the server.
+The contact form can be tested this way too: its button opens your email app. The custom 404 page and the redirects only work
+once published.
 
 ## Publishing old.hectolitre.space (GitHub Pages)
 
 The workflow `.github/workflows/pages-preview.yml` publishes `www/` to <https://old.hectolitre.space/>. **Merging does not
 publish**: start it by hand (Actions > "Pages preview" > Run workflow), with Settings > Pages > Source set to
 "GitHub Actions" and the custom domain set to `old.hectolitre.space`.
+
+After a run, check in a private window: the home page, a recent event page, `memoire.html`, a missing address (the site's own
+404 page), `echanges.html` (goes to `memoire.html`) and the contact form button.
 
 GitHub Pages runs neither PHP nor `.htaccess`, so both files are left out. The workflow adds two files instead:
 `404.html` (a copy of `error404.html`) and `echanges.html` (redirects to `memoire.html`).
@@ -138,6 +142,8 @@ Framer's ordinary Redirects panel is documented for paths inside the same domain
 
 ## Deploying to a PHP/Apache server (FTP, former method)
 
+Not used since the site moved to GitHub Pages; kept in case it returns to a server such as OVH.
+
 1. Pull the latest `main` and preview it locally.
 2. In FileZilla, connect to the OVH server and open the site's root folder.
 3. Upload the **contents** of `www/` into that folder (not the `www` folder itself), replacing the files that changed.
@@ -146,7 +152,8 @@ Framer's ordinary Redirects panel is documented for paths inside the same domain
 5. Check the live site in a private window: home page, a recent event page, `memoire.html` and a missing address (404 page).
 6. Note the deployed commit (for example with a tag such as `deployed-YYYY-MM-DD`) so that the next upload knows where to start.
 
-After uploading `sendcontact.php`, send one real test message from the live contact page and check that it arrives
+To send messages through PHP again, first reconnect the form to `sendcontact.php` (see "Contact form" under Known issues).
+After uploading, send one real test message from the live contact page and check that it arrives
 (also look in the spam folder). The settings are at the top of that file. Messages are delivered to `RECIPIENT_EMAIL`
 (`info@hectolitre.space`, the public mailbox, also printed in every page footer). `SENDER_EMAIL` must be a mailbox of
 the hosting domain, otherwise OVH may refuse or flag the mail.
@@ -177,8 +184,9 @@ to answer in HTTPS with a valid certificate. Because of the caching, a changed C
   `echange_200108.html` and is out of `sitemap.xml`. Three backup pages were compared with their live pages and removed. The
   removed placeholder `echanges.html` redirects (301, in `.htaccess`) to `memoire.html`.
 - **Phase 9, move to old.hectolitre.space** (December 2026): links go to `hectolitre.space` and `radio.hectolitre.space`,
-  and the contact address is `info@hectolitre.space`; contact form opens the visitor's email app; Open Graph images, `sitemap.xml`, `robots.txt` and the canonical link use
-  `https://old.hectolitre.space/`; 404 page and `echanges.html` redirect restored on GitHub Pages; redirects for past links.
+  and the contact address is `info@hectolitre.space`; the contact form opens the visitor's email app; Open Graph images,
+  `sitemap.xml`, `robots.txt` and the canonical link use `https://old.hectolitre.space/`; 404 page and `echanges.html` redirect
+  restored on GitHub Pages; redirect rules for past links.
 
 ## Known issues and next steps
 
