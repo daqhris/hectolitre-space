@@ -41,7 +41,7 @@ README.md, LICENSE, .gitignore, .gitattributes
 | `web-publications.html`, `video-vitrine.html` | Web publications; video showcase |
 | `memoire.html` | **Archive of all events**: a filterable grid (Événements, Résidences, Recherches, Rencontres) linking to each event page. Reached from the menu (ARCHIVES) and from the "Archives / Mémoire" card on the home page |
 | `participer.html`, `post-0.html` … `post-6.html` | Calls for projects / residencies and their detailed announcements |
-| `contact.html`, `sendcontact.php`, `thanks.html` | Contact form; mail handler and confirmation page, used only on a PHP host |
+| `contact.html`, `sendcontact.php`, `thanks.html` | Contact form; mail handler (runs on the OVH hosting, see "Contact form" under Known issues); confirmation page |
 | `error404.html` | Custom "not found" page (published as `404.html` by the workflow; declared in `.htaccess` for Apache) |
 
 ### Event pages
@@ -100,7 +100,7 @@ python3 -m http.server 8000
 
 then open <http://localhost:8000/www/>. To serve the site from its own root instead:
 `python3 -m http.server 8000 --directory www` and open <http://localhost:8000/>.
-The contact form can be tested this way too: its button opens your email app. The custom 404 page and the redirects only work
+The contact form opens your email app there: the mail script only answers the live site. The custom 404 page and the redirects only work
 once published.
 
 ## Publishing old.hectolitre.space (GitHub Pages)
@@ -155,7 +155,6 @@ Not used since the site moved to GitHub Pages; kept in case it returns to a serv
 5. Check the live site in a private window: home page, a recent event page, `memoire.html` and a missing address (404 page).
 6. Note the deployed commit (for example with a tag such as `deployed-YYYY-MM-DD`) so that the next upload knows where to start.
 
-To send messages through PHP again, first reconnect the form to `sendcontact.php` (see "Contact form" under Known issues).
 After uploading, send one real test message from the live contact page and check that it arrives
 (also look in the spam folder). The settings are at the top of that file. Messages are delivered to `RECIPIENT_EMAIL`
 (`info@hectolitre.space`, the public mailbox, also printed in every page footer). `SENDER_EMAIL` must be a mailbox of
@@ -194,11 +193,13 @@ to answer in HTTPS with a valid certificate. Because of the caching, a changed C
 
 ## Known issues and next steps
 
-- **Contact form**: on the OVH server the form posted to `sendcontact.php`. GitHub Pages cannot run PHP, so the button now opens
-  the visitor's email app with the message ready, addressed to `info@hectolitre.space` (see the end of `form-validation.js`).
-  A note with the address then appears under the button, for visitors without an email app.
-  `sendcontact.php` is kept for a PHP host: to use it again, set `action="sendcontact.php"` without `enctype` in
-  `contact.html` and remove the submit handler.
+- **Contact form**: GitHub Pages cannot run PHP, so `contact.html` sends the message to `sendcontact.php` on the OVH hosting, at
+  the address in the form's `data-endpoint` (`https://form.hectolitre.space/sendcontact.php`). If that server does not answer, the
+  form opens the visitor's email app with the message ready, and a note shows `info@hectolitre.space`. Nothing breaks if the
+  server disappears. To set it up: (1) in the OVH control panel, add `form.hectolitre.space` to the hosting (Multisite) with SSL,
+  in its own folder, and the matching DNS record; (2) upload `www/sendcontact.php` alone into that folder by FTP; (3) send a test
+  from the live form. To use another address, change `data-endpoint`. The script's settings are at the top of the file;
+  `SITE_URL` must match the address of the site that holds the form.
 - **Banner**: `index.html` (home page only) shows a blue, non-dismissible bar linking to <https://hectolitre.space/> in a new window. It is the `<aside class="site-banner">` block after the skip link, plus the `.site-banner` rules at the end of `stylesheets/main.css`. To remove it, delete both.
 - **Image weight (phase 3, not done)**: images total about 339 MB. 59 are over 1 MB and 8 pages load more than 5 MB
   (the heaviest, `echange_200107.html`, about 33 MB). Resizing and re-encoding them is the largest remaining speed gain.

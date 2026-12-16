@@ -45,27 +45,50 @@ $(document).ready(function ($) {
 		}
 	});
 
-	// The site is hosted on GitHub Pages, which cannot run sendcontact.php: open the visitor's
-	// email app with the message ready to send. The address is the one in the form's action,
-	// which also works as a plain fallback without JavaScript.
-	$("#contactForm").on("submit", function (event) {
-		event.preventDefault();
-
-		// hidden anti-spam field: people never fill it
-		if ($(this).find('[name="website"]').val() !== "") {
-			return;
-		}
-
+	// Open the visitor's email app with the message ready to send, and show the address as well:
+	// a page cannot tell whether an email app opened.
+	function openEmailApp(form) {
 		var body = "Nom : " + $.trim($("#name").val()) + "\n" +
 			"Email : " + $.trim($("#email").val()) + "\n\n" +
 			$.trim($("#msg").val());
 
-		window.location.href = $(this).attr("action") +
+		window.location.href = form.attr("action") +
 			"?subject=" + encodeURIComponent("Message du site old.hectolitre.space") +
 			"&body=" + encodeURIComponent(body.replace(/\r?\n/g, "\r\n"));
-
-		// a page cannot tell whether an email app opened: always show the address as well
 		$("#mailnote").show();
+	}
+
+	// The site is hosted on GitHub Pages, which cannot run PHP: the message goes to sendcontact.php on
+	// the OVH hosting (address in the form's data-endpoint). If that server refuses, fails or takes more
+	// than 4 seconds, fall back to the email app. Without JavaScript, the form's action does the same.
+	$("#contactForm").on("submit", function (event) {
+		event.preventDefault();
+		var form = $(this);
+		var button = $("#submit");
+
+		// hidden anti-spam field: people never fill it
+		if (form.find('[name="website"]').val() !== "") {
+			return;
+		}
+
+		button.prop("disabled", true);
+		$.ajax({
+			url: form.attr("data-endpoint"),
+			type: "POST",
+			data: form.serialize() + "&reply=json",
+			dataType: "json",
+			timeout: 4000
+		}).done(function (answer) {
+			if (answer && answer.ok === true) {
+				window.location.href = "thanks.html";
+			} else {
+				openEmailApp(form);
+			}
+		}).fail(function () {
+			openEmailApp(form);
+		}).always(function () {
+			button.prop("disabled", false);
+		});
 	});
 
 });

@@ -1,8 +1,9 @@
 <?php
 /**
  * Contact form handler for a PHP host (form: contact.html).
- * NOT IN USE on old.hectolitre.space: GitHub Pages cannot run PHP, so the form opens the visitor's
- * email app instead. See "Contact form" in README.md to connect it again.
+ * GitHub Pages cannot run PHP: this file alone is uploaded to the OVH hosting, and the form on
+ * old.hectolitre.space sends the message to it. If it does not answer, the form opens the visitor's
+ * email app instead. See "Contact form" in README.md.
  *
  * - accepts POST only; field names: name, email, message (+ hidden "website" honeypot)
  * - validates on the server (the browser script is only a convenience)
@@ -14,15 +15,25 @@
 define( 'RECIPIENT_EMAIL', 'info@hectolitre.space' );       // who receives the messages (the public mailbox)
 define( 'SENDER_EMAIL',    'info@hectolitre.space' );    // must be a mailbox of the hosting domain
 define( 'SENDER_NAME',     'Site HECTOLITRE' );
-define( 'EMAIL_SUBJECT',   'Message du site hectolitre.space' );
+define( 'EMAIL_SUBJECT',   'Message du site old.hectolitre.space' );
+define( 'SITE_URL',        'https://old.hectolitre.space' ); // where the form is: the only site whose script may read the answer
 define( 'MAX_NAME',        100 );
 define( 'MAX_MESSAGE',     5000 );
 define( 'MAX_LINKS',       3 );                          // more links than this is treated as spam
 // -----------------------------------------------------------------------------
 
 function finish_page( $ok ) {
+  // Sent by the form's script: answer in JSON, the page shows the result itself.
+  if ( ( $_SERVER['HTTP_ORIGIN'] ?? '' ) === SITE_URL && ( $_POST['reply'] ?? '' ) === 'json' ) {
+    http_response_code( $ok ? 200 : 400 );
+    header( 'Access-Control-Allow-Origin: ' . SITE_URL );
+    header( 'Vary: Origin' );
+    header( 'Content-Type: application/json; charset=UTF-8' );
+    echo json_encode( array( 'ok' => (bool) $ok ) );
+    exit;
+  }
   if ( $ok ) {
-    header( 'Location: thanks.html', true, 303 );
+    header( 'Location: ' . SITE_URL . '/thanks.html', true, 303 );
     exit;
   }
   http_response_code( 400 );
@@ -35,14 +46,14 @@ function finish_page( $ok ) {
      . '<p>Vérifiez que votre nom, une adresse e-mail valide et un message sont renseignés, puis réessayez.</p>'
      . '<h2>Your message could not be sent.</h2>'
      . '<p>Please check that your name, a valid email address and a message are filled in, then try again.</p>'
-     . '<p><a href="contact.html">&larr; contact</a> &middot; <a href="mailto:' . RECIPIENT_EMAIL . '">' . RECIPIENT_EMAIL . '</a></p>'
+     . '<p><a href="' . SITE_URL . '/contact.html">&larr; contact</a> &middot; <a href="mailto:' . RECIPIENT_EMAIL . '">' . RECIPIENT_EMAIL . '</a></p>'
      . '</body></html>';
   exit;
 }
 
 // Only a submitted form is accepted; anything else goes back to the form.
 if ( ( $_SERVER['REQUEST_METHOD'] ?? '' ) !== 'POST' ) {
-  header( 'Location: contact.html', true, 303 );
+  header( 'Location: ' . SITE_URL . '/contact.html', true, 303 );
   exit;
 }
 
