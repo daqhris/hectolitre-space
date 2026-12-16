@@ -16,22 +16,15 @@ ErrorDocument 404 /error404.html
 # </IfModule>
 
 # --- Former addresses ---------------------------------------------------
-# For a domain whose DNS points to this server:
-# - past links to the archive (hectolitre.space/echange_190216.html...) go to old.hectolitre.space
-# - hectolitre.be (trial address of the new site, 2026) goes to the same path on hectolitre.space
-# old.hectolitre.space matches neither condition, so it can never loop.
+# If hectolitre.space points to this server, past links to the archive
+# (hectolitre.space/echange_190216.html...) go to old.hectolitre.space.
+# old.hectolitre.space does not match the condition, so it can never loop.
 # REDIRECT_STATUS is empty only on the first pass: the internal request for the 404 page is left alone.
-# /.well-known/ is left alone: the hosting needs it to renew HTTPS certificates.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^(www\.)?hectolitre\.space(:\d+)?$ [NC]
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteRule ^([^/]+\.html|images/.+|[^/]+\.pdf)$ https://old.hectolitre.space/$1 [R=301,L]
-
-  RewriteCond %{HTTP_HOST} ^(www\.)?hectolitre\.be(:\d+)?$ [NC]
-  RewriteCond %{ENV:REDIRECT_STATUS} ^$
-  RewriteCond %{REQUEST_URI} !^/\.well-known/
-  RewriteRule ^(.*)$ https://hectolitre.space/$1 [R=301,L]
 </IfModule>
 
 # --- Redirects ----------------------------------------------------------

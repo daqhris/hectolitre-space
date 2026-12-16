@@ -8,7 +8,8 @@ Source code archive of the former website of Hectolitre, an art space in Brussel
 | <https://hectolitre.space/> | The current official site (redesign, not in this repository) | Framer |
 | <https://old.hectolitre.space/> | **This repository** (`www/`) | GitHub Pages |
 | <https://radio.hectolitre.space/> | Web radio (repository `daqhris/radio-hectolitre`) | GitHub Pages |
-| `hectolitre.be` | Address tried for the redesign in November 2026, no longer used for web pages. The mailbox `info@hectolitre.be` **is still in use** | - |
+
+The public mailbox is `info@hectolitre.space`.
 
 The site is a static HTML site with one PHP script (the contact form), first hosted on an OVH PHP server. It is now
 published by the GitHub Pages workflow. This repository keeps its history and makes maintenance possible;
@@ -130,8 +131,8 @@ while Framer answers. Options:
      }
    </script>
    ```
-3. **Apache**: the "Former addresses" block of `www/.htaccess` does it with 301 redirects, for `hectolitre.space` and
-   `hectolitre.be`, on any of these domains whose DNS points to a server holding that file (the OVH hosting).
+3. **Apache**: the "Former addresses" block of `www/.htaccess` does it with 301 redirects, but only if
+   `hectolitre.space` points to a server holding that file (the OVH hosting).
 
 Framer's ordinary Redirects panel is documented for paths inside the same domain only, so it is not enough here.
 
@@ -147,9 +148,8 @@ Framer's ordinary Redirects panel is documented for paths inside the same domain
 
 After uploading `sendcontact.php`, send one real test message from the live contact page and check that it arrives
 (also look in the spam folder). The settings are at the top of that file. Messages are delivered to `RECIPIENT_EMAIL`
-(`info@hectolitre.be`, the single public mailbox, also printed in every page footer). `SENDER_EMAIL` deliberately stays
-`info@hectolitre.space`: it is only the technical sender and must be a mailbox of the hosting domain, otherwise OVH may
-refuse or flag the mail. Do not replace it with a `.be` address unless the `.be` mail setup (SPF/DKIM) authorises this server.
+(`info@hectolitre.space`, the public mailbox, also printed in every page footer). `SENDER_EMAIL` must be a mailbox of
+the hosting domain, otherwise OVH may refuse or flag the mail.
 
 On an Apache server, `.htaccess` sets UTF-8, the 404 page, compression, browser caching (HTML 1 hour, CSS/JS 1 week, images 1 month) and basic
 security headers. Every block is guarded, so a module missing on the host is skipped instead of breaking the site.
@@ -176,14 +176,14 @@ to answer in HTTPS with a valid certificate. Because of the caching, a changed C
   link added to the footers. Footer copyright now runs from each page's first year to 2026. `echange_2000926.html` redirects to
   `echange_200108.html` and is out of `sitemap.xml`. Three backup pages were compared with their live pages and removed. The
   removed placeholder `echanges.html` redirects (301, in `.htaccess`) to `memoire.html`.
-- **Phase 9, move to old.hectolitre.space** (December 2026): links to the `.be` trial now go to `hectolitre.space` and
+- **Phase 9, move to old.hectolitre.space** (December 2026): links and contact address are back on the `.space` domain: they go to `hectolitre.space` and
   `radio.hectolitre.space`; Open Graph images, `sitemap.xml`, `robots.txt` and the canonical link use
   `https://old.hectolitre.space/`; 404 page and `echanges.html` redirect restored on GitHub Pages; redirects for past links.
 
 ## Known issues and next steps
 
 - **Contact form**: `contact.html` posts to `sendcontact.php`, which cannot run on GitHub Pages, so no message is sent from
-  old.hectolitre.space. The address in the footer (`info@hectolitre.be`) is the working contact.
+  old.hectolitre.space. The address in the footer (`info@hectolitre.space`) is the working contact.
 - **Banner**: `index.html` (home page only) shows a blue, non-dismissible bar linking to <https://hectolitre.space/> in a new window. It is the `<aside class="site-banner">` block after the skip link, plus the `.site-banner` rules at the end of `stylesheets/main.css`. To remove it, delete both.
 - **Image weight (phase 3, not done)**: images total about 339 MB. 59 are over 1 MB and 8 pages load more than 5 MB
   (the heaviest, `echange_200107.html`, about 33 MB). Resizing and re-encoding them is the largest remaining speed gain.
