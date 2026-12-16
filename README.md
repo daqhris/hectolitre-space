@@ -34,7 +34,7 @@ README.md, LICENSE, .gitignore, .gitattributes
 
 | File | Role |
 |---|---|
-| `index.html` | Home page: menu, "events of the month" panel, news block |
+| `index.html` | Home page: menu, cards (book, web publications, archives, web radio), news block |
 | `project.html` | "À propos [About]" |
 | `espaces.html` | The venues: Le Trait d'Union, Le Réacteur, Studio Hectolitre, residency programme |
 | `community.html`, `members.html` | Community archive; list of members |
@@ -87,9 +87,8 @@ originals are in the `v0-archive` tag (`git show v0-archive:"www/index_bcp.html"
 2. Add the photos to `images/news/` and a thumbnail `images/works/YYMMDD.jpg` (keep images under about 300 KB).
 3. In `memoire.html`, copy an existing `works-item` block (cards run from newest to oldest), point it to the new page and
    thumbnail, and keep the right category class (`evenement`, `residence`, `recherch` or `rencontre`; a card may have several).
-4. If it is a current event, update the "events of the month" panel in `index.html`.
-5. Add the page to `sitemap.xml`.
-6. Preview locally, merge to `main`, then run the publishing workflow (see below).
+4. Add the page to `sitemap.xml`.
+5. Preview locally, merge to `main`, then run the publishing workflow (see below).
 
 ## Previewing
 
@@ -115,6 +114,10 @@ After a run, check in a private window: the home page, a recent event page, `mem
 
 GitHub Pages runs neither PHP nor `.htaccess`, so both files are left out. The workflow adds two files instead:
 `404.html` (a copy of `error404.html`) and `echanges.html` (redirects to `memoire.html`).
+
+The workflow also writes "Site mis à jour · Site updated: DD.MM.YYYY" in every footer, under "code source (github)", linked to
+the last commit on `main` that changed `www/`. Nothing to edit by hand, and the date does not appear in a local preview. Every
+page in `www/` must keep the "code source (github)" line: the run stops if one is missing.
 
 ## Redirecting past links
 
@@ -186,7 +189,8 @@ to answer in HTTPS with a valid certificate. Because of the caching, a changed C
 - **Phase 9, move to old.hectolitre.space** (December 2026): links go to `hectolitre.space` and `radio.hectolitre.space`,
   and the contact address is `info@hectolitre.space`; the contact form opens the visitor's email app; Open Graph images,
   `sitemap.xml`, `robots.txt` and the canonical link use `https://old.hectolitre.space/`; 404 page and `echanges.html` redirect
-  restored on GitHub Pages; redirect rules for past links.
+  restored on GitHub Pages; redirect rules for past links. The monthly events card was removed from the home page, the "Ongoing"
+  links go to the new site, and footers show the date of the last update, written when publishing.
 
 ## Known issues and next steps
 

@@ -31,7 +31,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Full history: needed to find the last commit that changed www/.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       # Copy www/ untouched, except server-only files that make no sense on
       # GitHub Pages (PHP cannot run there and would be shown as plain text).
@@ -41,6 +44,21 @@ jobs:
           cp -a www/. _preview/
           rm -f _preview/sendcontact.php _preview/.htaccess
           touch _preview/.nojekyll
+
+      # Adds "Site updated: DD.MM.YYYY" under the "code source (github)" line of every footer, linked
+      # to the last change of www/ on main (changes to the README alone do not count). The files in
+      # www/ are not modified. The run fails if a page has no such footer line.
+      - name: Add the last update date to the footers
+        env:
+          TZ: Europe/Brussels
+        run: |
+          read -r sha day < <(git log -1 --first-parent --date=format-local:%d.%m.%Y --format='%H %cd' -- www)
+          test -n "$sha" && test -n "$day"
+          line="<p><a href=\"https://github.com/daqhris/hectolitre-space/commit/$sha\" target=\"_blank\" rel=\"noopener\">Site mis à jour · Site updated: $day</a></p>"
+          sed -i "s|^\( *\)<p><a [^>]*>code source (github)</a></p>.*|&\n\1$line|" _preview/*.html
+          missing=$(grep -L "commit/$sha" _preview/*.html || true)
+          if [ -n "$missing" ]; then echo "No footer date in: $missing"; exit 1; fi
+          echo "Footer date $day, commit $sha"
 
       # GitHub Pages ignores .htaccess. These two files replace the rules that matter:
       # the "not found" page (Pages looks for 404.html) and the redirect of the removed
