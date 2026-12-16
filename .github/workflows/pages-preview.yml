@@ -1,5 +1,5 @@
-# Publishes the contents of www/ as a TEST site on GitHub Pages.
-# The official site is still updated by FTP (FileZilla) from www/.
+# Publishes the contents of www/ on GitHub Pages: this is the live https://old.hectolitre.space/.
+# Merging to main does not publish anything by itself: run this workflow afterwards.
 #
 # Run it by hand: Actions > "Pages preview" > Run workflow.
 # One-time setup: Settings > Pages > Build and deployment > Source: "GitHub Actions".
@@ -41,6 +41,25 @@ jobs:
           cp -a www/. _preview/
           rm -f _preview/sendcontact.php _preview/.htaccess
           touch _preview/.nojekyll
+
+      # GitHub Pages ignores .htaccess. These two files replace the rules that matter:
+      # the "not found" page (Pages looks for 404.html) and the redirect of the removed
+      # echanges.html. Keep them in step with www/.htaccess.
+      - name: Add the Pages equivalents of .htaccess
+        run: |
+          cp _preview/error404.html _preview/404.html
+          cat > _preview/echanges.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="fr">
+          <head>
+            <meta charset="utf-8">
+            <title>HECTOLITRE</title>
+            <meta http-equiv="refresh" content="0; url=memoire.html">
+            <link rel="canonical" href="https://old.hectolitre.space/memoire.html">
+          </head>
+          <body><a href="memoire.html">Archives</a></body>
+          </html>
+          HTML
 
       - uses: actions/configure-pages@v6
 
