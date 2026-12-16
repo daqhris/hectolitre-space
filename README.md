@@ -41,7 +41,7 @@ README.md, LICENSE, .gitignore, .gitattributes
 | `web-publications.html`, `video-vitrine.html` | Web publications; video showcase |
 | `memoire.html` | **Archive of all events**: a filterable grid (Événements, Résidences, Recherches, Rencontres) linking to each event page. Reached from the menu (ARCHIVES) and from the "Archives / Mémoire" card on the home page |
 | `participer.html`, `post-0.html` … `post-6.html` | Calls for projects / residencies and their detailed announcements |
-| `contact.html`, `sendcontact.php`, `thanks.html` | Contact form, its mail handler, and the confirmation page |
+| `contact.html`, `sendcontact.php`, `thanks.html` | Contact form; mail handler and confirmation page, used only on a PHP host |
 | `error404.html` | Custom "not found" page (declared in `.htaccess`) |
 
 ### Event pages
@@ -176,14 +176,16 @@ to answer in HTTPS with a valid certificate. Because of the caching, a changed C
   link added to the footers. Footer copyright now runs from each page's first year to 2026. `echange_2000926.html` redirects to
   `echange_200108.html` and is out of `sitemap.xml`. Three backup pages were compared with their live pages and removed. The
   removed placeholder `echanges.html` redirects (301, in `.htaccess`) to `memoire.html`.
-- **Phase 9, move to old.hectolitre.space** (December 2026): links and contact address are back on the `.space` domain: they go to `hectolitre.space` and
-  `radio.hectolitre.space`; Open Graph images, `sitemap.xml`, `robots.txt` and the canonical link use
+- **Phase 9, move to old.hectolitre.space** (December 2026): links go to `hectolitre.space` and `radio.hectolitre.space`,
+  and the contact address is `info@hectolitre.space`; contact form opens the visitor's email app; Open Graph images, `sitemap.xml`, `robots.txt` and the canonical link use
   `https://old.hectolitre.space/`; 404 page and `echanges.html` redirect restored on GitHub Pages; redirects for past links.
 
 ## Known issues and next steps
 
-- **Contact form**: `contact.html` posts to `sendcontact.php`, which cannot run on GitHub Pages, so no message is sent from
-  old.hectolitre.space. The address in the footer (`info@hectolitre.space`) is the working contact.
+- **Contact form**: on the OVH server the form posted to `sendcontact.php`. GitHub Pages cannot run PHP, so the button now opens
+  the visitor's email app with the message ready, addressed to `info@hectolitre.space` (see the end of `form-validation.js`).
+  `sendcontact.php` is kept for a PHP host: to use it again, set `action="sendcontact.php"` without `enctype` in
+  `contact.html` and remove the submit handler.
 - **Banner**: `index.html` (home page only) shows a blue, non-dismissible bar linking to <https://hectolitre.space/> in a new window. It is the `<aside class="site-banner">` block after the skip link, plus the `.site-banner` rules at the end of `stylesheets/main.css`. To remove it, delete both.
 - **Image weight (phase 3, not done)**: images total about 339 MB. 59 are over 1 MB and 8 pages load more than 5 MB
   (the heaviest, `echange_200107.html`, about 33 MB). Resizing and re-encoding them is the largest remaining speed gain.
