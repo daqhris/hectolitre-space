@@ -1,4 +1,6 @@
-# hectolitre.space - Apache settings (OVH shared hosting)
+# old.hectolitre.space - Apache settings (OVH shared hosting)
+# NOTE: only an Apache server reads this file. old.hectolitre.space is served by GitHub Pages and
+# hectolitre.space by Framer: neither applies these rules. See "Redirecting past links" in README.md.
 # Every block is wrapped in <IfModule> so that a module missing on the host
 # is skipped instead of causing a 500 error for the whole site.
 
@@ -6,12 +8,24 @@ AddDefaultCharset UTF-8
 ErrorDocument 404 /error404.html
 
 # --- HTTPS --------------------------------------------------------------
-# Enable ONLY after confirming that https://www.hectolitre.space/ serves a valid certificate.
+# Enable ONLY after confirming that this server answers in https with a valid certificate.
 # <IfModule mod_rewrite.c>
 #   RewriteEngine On
 #   RewriteCond %{HTTPS} off
 #   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # </IfModule>
+
+# --- Former addresses ---------------------------------------------------
+# If hectolitre.space points to this server, past links to the archive
+# (hectolitre.space/echange_190216.html...) go to old.hectolitre.space.
+# old.hectolitre.space does not match the condition, so it can never loop.
+# REDIRECT_STATUS is empty only on the first pass: the internal request for the 404 page is left alone.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(www\.)?hectolitre\.space(:\d+)?$ [NC]
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteRule ^([^/]+\.html|images/.+|[^/]+\.pdf)$ https://old.hectolitre.space/$1 [R=301,L]
+</IfModule>
 
 # --- Redirects ----------------------------------------------------------
 # echange_2000926.html is a mistyped copy of echange_200108.html

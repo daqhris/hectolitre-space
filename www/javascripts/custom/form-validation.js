@@ -44,10 +44,24 @@ $(document).ready(function ($) {
 		}
 	});
 
-	// once the form is really being sent, block a second click on the button
-	$("#contactForm").on("submit", function () {
-		var button = $("#submit");
-		setTimeout(function () { button.prop("disabled", true); }, 0);
+	// The site is hosted on GitHub Pages, which cannot run sendcontact.php: open the visitor's
+	// email app with the message ready to send. The address is the one in the form's action,
+	// which also works as a plain fallback without JavaScript.
+	$("#contactForm").on("submit", function (event) {
+		event.preventDefault();
+
+		// hidden anti-spam field: people never fill it
+		if ($(this).find('[name="website"]').val() !== "") {
+			return;
+		}
+
+		var body = "Nom : " + $.trim($("#name").val()) + "\n" +
+			"Email : " + $.trim($("#email").val()) + "\n\n" +
+			$.trim($("#msg").val());
+
+		window.location.href = $(this).attr("action") +
+			"?subject=" + encodeURIComponent("Message du site old.hectolitre.space") +
+			"&body=" + encodeURIComponent(body.replace(/\r?\n/g, "\r\n"));
 	});
 
 });

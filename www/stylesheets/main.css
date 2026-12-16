@@ -1192,7 +1192,7 @@ p {
   left: 0;
 }
 
-/* Temporary banner on the home page: preview of hectolitre.be.
+/* Banner on the home page: link to the new site, hectolitre.space.
    --banner-h is the banner height; the fixed header and the mobile menu are moved down by that much. */
 body.has-banner { --banner-h: 40px; }
 .site-banner {

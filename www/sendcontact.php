@@ -1,6 +1,8 @@
 <?php
 /**
- * Contact form handler for hectolitre.space (form: contact.html).
+ * Contact form handler for a PHP host (form: contact.html).
+ * NOT IN USE on old.hectolitre.space: GitHub Pages cannot run PHP, so the form opens the visitor's
+ * email app instead. See "Contact form" in README.md to connect it again.
  *
  * - accepts POST only; field names: name, email, message (+ hidden "website" honeypot)
  * - validates on the server (the browser script is only a convenience)
@@ -9,8 +11,8 @@
  */
 
 // ---- Settings: change here only -------------------------------------------
-define( 'RECIPIENT_EMAIL', 'info@hectolitre.be' );       // who receives the messages (the public mailbox)
-define( 'SENDER_EMAIL',    'info@hectolitre.space' );    // technical sender only: must stay a mailbox of the hosting domain (.space) for the form to work; not shown to visitors
+define( 'RECIPIENT_EMAIL', 'info@hectolitre.space' );       // who receives the messages (the public mailbox)
+define( 'SENDER_EMAIL',    'info@hectolitre.space' );    // must be a mailbox of the hosting domain
 define( 'SENDER_NAME',     'Site HECTOLITRE' );
 define( 'EMAIL_SUBJECT',   'Message du site hectolitre.space' );
 define( 'MAX_NAME',        100 );
