@@ -196,6 +196,7 @@ to answer in HTTPS with a valid certificate. Because of the caching, a changed C
 
 - **Contact form**: on the OVH server the form posted to `sendcontact.php`. GitHub Pages cannot run PHP, so the button now opens
   the visitor's email app with the message ready, addressed to `info@hectolitre.space` (see the end of `form-validation.js`).
+  A note with the address then appears under the button, for visitors without an email app.
   `sendcontact.php` is kept for a PHP host: to use it again, set `action="sendcontact.php"` without `enctype` in
   `contact.html` and remove the submit handler.
 - **Banner**: `index.html` (home page only) shows a blue, non-dismissible bar linking to <https://hectolitre.space/> in a new window. It is the `<aside class="site-banner">` block after the skip link, plus the `.site-banner` rules at the end of `stylesheets/main.css`. To remove it, delete both.
