@@ -24,6 +24,7 @@ $(document).ready(function ($) {
 	// on submit: stop the post and show the matching message when a field is invalid
 	$("#contactForm #submit").click(function () {
 		$(".error").hide();
+		$("#mailnote").hide();
 
 		var name = $.trim($("#name").val());
 		if (name === "") {
@@ -62,6 +63,9 @@ $(document).ready(function ($) {
 		window.location.href = $(this).attr("action") +
 			"?subject=" + encodeURIComponent("Message du site old.hectolitre.space") +
 			"&body=" + encodeURIComponent(body.replace(/\r?\n/g, "\r\n"));
+
+		// a page cannot tell whether an email app opened: always show the address as well
+		$("#mailnote").show();
 	});
 
 });
