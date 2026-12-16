@@ -1,10 +1,18 @@
 # hectolitre-space
 
-Source code archive of a website of Hectolitre, an art space in Brussels: <http://www.hectolitre.space/>
+Source code archive of the former website of Hectolitre, an art space in Brussels. It stays online at
+<https://old.hectolitre.space/> to preserve the memory of the space.
 
-The site is a static HTML site with one PHP script (the contact form). It is hosted on an OVH PHP server and is
-updated by uploading the content of `www/` by FTP (FileZilla). This repository keeps its history and makes maintenance
-possible; **the structure of `www/` must stay as it is**, because it is copied one-to-one onto the server.
+| Address | What it is | Hosted by |
+|---|---|---|
+| <https://hectolitre.space/> | The current official site (redesign, not in this repository) | Framer |
+| <https://old.hectolitre.space/> | **This repository** (`www/`) | GitHub Pages |
+| <https://radio.hectolitre.space/> | Web radio (repository `daqhris/radio-hectolitre`) | GitHub Pages |
+| `hectolitre.be` | Address tried for the redesign in November 2026, no longer used for web pages. The mailbox `info@hectolitre.be` **is still in use** | - |
+
+The site is a static HTML site with one PHP script (the contact form), first hosted on an OVH PHP server. It is now
+published by the GitHub Pages workflow. This repository keeps its history and makes maintenance possible;
+**the structure of `www/` must stay as it is**, so that existing links keep working.
 
 - `v0-archive` (git tag): the first public snapshot, before any maintenance. Everything done since can be compared with it
   (`git diff v0-archive`).
@@ -14,7 +22,7 @@ possible; **the structure of `www/` must stay as it is**, because it is copied o
 
 ```
 www/                    everything that goes on the server (see below)
-.github/workflows/      pages-preview.yml: optional test copy on GitHub Pages (manual)
+.github/workflows/      pages-preview.yml: publishes old.hectolitre.space (run by hand)
 .github/ISSUE_TEMPLATE/ issue templates
 README.md, LICENSE, .gitignore, .gitattributes
 ```
@@ -94,12 +102,40 @@ then open <http://localhost:8000/www/>. To serve the site from its own root inst
 `python3 -m http.server 8000 --directory www` and open <http://localhost:8000/>.
 PHP does not run with this command, so the contact form can only be tested on the server.
 
-**On GitHub Pages** (a test copy for sharing). The workflow `.github/workflows/pages-preview.yml` publishes `www/` to
-<https://daqhris.com/hectolitre-space/>. It runs only when started by hand (Actions > "Pages preview" > Run workflow),
-with Settings > Pages > Source set to "GitHub Actions". `sendcontact.php` and `.htaccess` are left out of that copy,
-and the `.htaccess` rules do not apply there. Its `sitemap.xml`, `robots.txt` and Open Graph tags still point to `www.hectolitre.space`.
+## Publishing old.hectolitre.space (GitHub Pages)
 
-## Deploying to the live site (FTP)
+The workflow `.github/workflows/pages-preview.yml` publishes `www/` to <https://old.hectolitre.space/>. **Merging does not
+publish**: start it by hand (Actions > "Pages preview" > Run workflow), with Settings > Pages > Source set to
+"GitHub Actions" and the custom domain set to `old.hectolitre.space`.
+
+GitHub Pages runs neither PHP nor `.htaccess`, so both files are left out. The workflow adds two files instead:
+`404.html` (a copy of `error404.html`) and `echanges.html` (redirects to `memoire.html`).
+
+## Redirecting past links
+
+Links shared before December 2026 look like `hectolitre.space/echange_190216.html`. That domain is now answered by Framer,
+which shows its own "Page not found". The redirect has to happen where the domain points; nothing in `www/` can do it
+while Framer answers. Options:
+
+1. **Framer, Multi Site** (Site Settings > Hosting > Multi Site): path `/*`, target External, URL
+   `old.hectolitre.space/:1`, with "Match pages first" on. Old pages then open under their original address. Check that
+   the plan includes it.
+2. **Framer, custom 404 page**: create a 404 page and add this custom code to it. It is a browser redirect, weaker for
+   search engines than a 301, but it needs no server:
+
+   ```html
+   <script>
+     if (/^\/([^/]+\.(html|pdf)|images\/.+)$/.test(location.pathname)) {
+       location.replace("https://old.hectolitre.space" + location.pathname + location.search + location.hash);
+     }
+   </script>
+   ```
+3. **Apache**: the "Former addresses" block of `www/.htaccess` does it with 301 redirects, for `hectolitre.space` and
+   `hectolitre.be`, on any of these domains whose DNS points to a server holding that file (the OVH hosting).
+
+Framer's ordinary Redirects panel is documented for paths inside the same domain only, so it is not enough here.
+
+## Deploying to a PHP/Apache server (FTP, former method)
 
 1. Pull the latest `main` and preview it locally.
 2. In FileZilla, connect to the OVH server and open the site's root folder.
@@ -115,10 +151,10 @@ After uploading `sendcontact.php`, send one real test message from the live cont
 `info@hectolitre.space`: it is only the technical sender and must be a mailbox of the hosting domain, otherwise OVH may
 refuse or flag the mail. Do not replace it with a `.be` address unless the `.be` mail setup (SPF/DKIM) authorises this server.
 
-`.htaccess` sets UTF-8, the 404 page, compression, browser caching (HTML 1 hour, CSS/JS 1 week, images 1 month) and basic
+On an Apache server, `.htaccess` sets UTF-8, the 404 page, compression, browser caching (HTML 1 hour, CSS/JS 1 week, images 1 month) and basic
 security headers. Every block is guarded, so a module missing on the host is skipped instead of breaking the site.
-The redirect to HTTPS is present but commented out: turn it on only after `https://www.hectolitre.space/` is confirmed
-to work with a valid certificate. Because of the caching, a changed CSS/JS file may need a hard refresh to be seen.
+The redirect to HTTPS is present but commented out: turn it on only after that server is confirmed
+to answer in HTTPS with a valid certificate. Because of the caching, a changed CSS/JS file may need a hard refresh to be seen.
 
 ## Maintenance history
 
@@ -140,10 +176,15 @@ to work with a valid certificate. Because of the caching, a changed CSS/JS file 
   link added to the footers. Footer copyright now runs from each page's first year to 2026. `echange_2000926.html` redirects to
   `echange_200108.html` and is out of `sitemap.xml`. Three backup pages were compared with their live pages and removed. The
   removed placeholder `echanges.html` redirects (301, in `.htaccess`) to `memoire.html`.
+- **Phase 9, move to old.hectolitre.space** (December 2026): links to the `.be` trial now go to `hectolitre.space` and
+  `radio.hectolitre.space`; Open Graph images, `sitemap.xml`, `robots.txt` and the canonical link use
+  `https://old.hectolitre.space/`; 404 page and `echanges.html` redirect restored on GitHub Pages; redirects for past links.
 
 ## Known issues and next steps
 
-- **Temporary banner**: `index.html` (home page only) shows a blue, non-dismissible bar linking to <https://www.hectolitre.be/> in a new window. It is the `<aside class="site-banner">` block after the skip link, plus the `.site-banner` rules at the end of `stylesheets/main.css`. To remove it, delete both.
+- **Contact form**: `contact.html` posts to `sendcontact.php`, which cannot run on GitHub Pages, so no message is sent from
+  old.hectolitre.space. The address in the footer (`info@hectolitre.be`) is the working contact.
+- **Banner**: `index.html` (home page only) shows a blue, non-dismissible bar linking to <https://hectolitre.space/> in a new window. It is the `<aside class="site-banner">` block after the skip link, plus the `.site-banner` rules at the end of `stylesheets/main.css`. To remove it, delete both.
 - **Image weight (phase 3, not done)**: images total about 339 MB. 59 are over 1 MB and 8 pages load more than 5 MB
   (the heaviest, `echange_200107.html`, about 33 MB). Resizing and re-encoding them is the largest remaining speed gain.
 - **Heavy third-party code**: `common.js` (223 KB) still bundles the 2014 jQuery 2.1.1 and several plugins. Only the menu,
