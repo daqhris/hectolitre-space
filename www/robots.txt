@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /sendcontact.php
 
-Sitemap: http://www.hectolitre.space/sitemap.xml
+Sitemap: https://old.hectolitre.space/sitemap.xml
